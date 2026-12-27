@@ -269,11 +269,17 @@ summary::-webkit-details-marker { display: none; }
 .panel-top b { font-size: 2.3rem; font-weight: 750; letter-spacing: -.04em; line-height: 1; }
 .joined { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #8a8a87; border: 1px solid #8a8a87; border-radius: var(--round); }
 .joined .field { background: var(--white); }
-.joined .field:nth-child(1) { border-radius: 13px 0 0 0; }
-.joined .field:nth-child(2) { border-radius: 0 13px 0 0; }
-.joined .field:nth-child(3) { grid-column: 1 / -1; border-radius: 0 0 13px 13px; }
+.joined .field:nth-child(1) { border-radius: 13px 0 0 13px; }
+.joined .field:nth-child(2) { border-radius: 0 13px 13px 0; }
 .joined .field:nth-child(2) .control { font-size: 1rem; }
 .nearby { display: grid; gap: .6rem; }
+.addon { display: flex; border: 1px solid var(--line); border-radius: var(--round); padding: 1rem; }
+p.addon { display: block; }
+.addon.check { align-items: center; }
+.addon.check input { margin: 0; }
+.addon span { flex: 1; }
+.addon small { display: block; font-size: .9rem; }
+.addon:has(:checked) { border-color: var(--black); box-shadow: inset 0 0 0 1px var(--black); }
 .durations legend { font-weight: 650; padding: 0; margin-bottom: .3rem; }
 .durations label { display: flex; align-items: center; gap: .75rem; min-height: 44px; cursor: pointer; padding-inline: .75rem; margin-inline: -.75rem; border-radius: 10px; }
 .durations label:hover { background: var(--concrete); }

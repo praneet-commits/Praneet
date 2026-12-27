@@ -5,8 +5,8 @@ import { CarGrid } from '../components/CarCard'
 import { DatePicker } from '../components/DatePicker'
 import { Check, Input, Select } from '../components/Fields'
 import { Enquiry } from '../components/Sections'
-import { nearbyDates, search, SUBURBS, TIMES } from '../lib/availability'
-import { DURATIONS, isDate, MAX_HOURS, OCCASIONS, showDate, showTime, STYLES, toQuery } from '../lib/format'
+import { nearbyDates, offeredSlot, pooledRates, search, slotsFor, SUBURBS, TIMES } from '../lib/availability'
+import { durationLabel, DURATIONS, isDate, MAX_HOURS, OCCASIONS, showDate, showTime, STYLES, toQuery } from '../lib/format'
 import type { Filters } from '../lib/types'
 
 const EXTRA = ['time', 'suburb', 'radius', 'budget', 'style', 'make', 'colour', 'review', 'travel', 'sort'] as const
@@ -17,10 +17,12 @@ export function Cars() {
   const [params, setParams] = useSearchParams()
   const raw: Filters = Object.fromEntries(params)
   if (!isDate(raw.date)) delete raw.date
+  const pooled = pooledRates(cars, packages.find(p => p.id === Number(raw.package)) ?? packages[0])
+  const slots = slotsFor(pooled)
   const f: Filters = {
     ...raw,
     package: packages.some(p => p.id === Number(raw.package)) ? raw.package : '1',
-    slot: DURATIONS[Number(raw.slot)] ? raw.slot : '',
+    slot: DURATIONS[Number(raw.slot)] ? String(offeredSlot(Number(raw.slot), pooled)) : '',
   }
   const active = EXTRA.filter(k => f[k]).length
   const [more, setMore] = useState(active > 0)
@@ -46,7 +48,7 @@ export function Cars() {
         <Select label="Occasion" value={f.occasion ?? ''} onChange={set('occasion')} empty="Any occasion" options={Object.entries(OCCASIONS)} />
         <DatePicker value={f.date} onChange={set('date')} notice={settings.notice} />
         <Select label="Package" value={f.package!} onChange={set('package')} options={packages.map(p => [p.id, p.name] as const)} />
-        <Select label="Duration" value={f.slot ?? ''} onChange={set('slot')} empty="Any duration" options={DURATIONS.slice(1).map((d, i) => [i + 1, d] as const)} />
+        <Select label="Duration" value={f.slot ?? ''} onChange={set('slot')} empty="Any duration" options={slots.map(s => [s, durationLabel(s)] as const)} />
         <button type="button" className="more" aria-expanded={more} aria-controls="more" onClick={() => setMore(!more)}>
           {more ? 'Fewer filters' : 'More filters'}{active ? ` (${active})` : ''}
         </button>

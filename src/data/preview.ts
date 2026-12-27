@@ -5,19 +5,16 @@ import p1 from './listing-1.webp'
 import p2 from './listing-2.webp'
 import p3 from './listing-3.webp'
 import p4 from './listing-4.webp'
+import { guideFor } from '../lib/format'
 import type { Catalogue } from '../lib/types'
 
 const photos = [p3, p4, p1, p0, p2]
 export const catalogue = {
   ...snapshot,
-  // Sample rates where longer bookings are always better value. The shoot adds a flat $650 to the car.
+  // Sample rates from the guide prices, until the same prices are set in admin.
   cars: snapshot.cars.map(c => ({
     ...c,
     photos,
-    public_rates: [
-      [30000, 55000, 78000, 98000, null, 168000],
-      [null, 120000, 143000, 163000, null, null],
-      [null, null, null, null, null, null],
-    ],
+    public_rates: [1, 2, 3].map(id => guideFor(c.style, id).map(r => (r == null ? null : r * 100))),
   })),
 } as unknown as Catalogue

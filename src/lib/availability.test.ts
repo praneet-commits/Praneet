@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import snapshot from '../data/snapshot.json'
-import { distance, isOpen, lowestPrice, nearbyDates, openTimes, packageFrom, rateWarning, quote, search } from './availability'
-import { perthDate, showRange } from './format'
+import { distance, isOpen, lowestPrice, nearbyDates, offeredSlot, openTimes, packageFrom, rateWarning, quote, search, slotsFor } from './availability'
+import { guideFor, perthDate, showRange, STYLES } from './format'
 import { requestSchema } from './schemas'
 import type { Catalogue } from './types'
 
@@ -35,12 +35,26 @@ describe('search and pricing', () => {
   it('reads owner rates, not sample package rates', () => {
     expect(quote(car, packages, { slot: '2' })).toBe(55000)
     expect(quote(car, packages, { package: '2', slot: '2' })).toBeNull()
-    expect(lowestPrice(packages, cars)).toBe(30000)
+    expect(quote(car, packages, { slot: '1' })).toBeNull()
+    expect(quote(car, packages, {})).toBe(55000)
+    expect(lowestPrice(packages, cars)).toBe(55000)
   })
   it('uses the guide rate only when no owner has priced the package', () => {
-    expect(packages.map(p => packageFrom(p, cars))).toEqual([30000, 120000, 250000])
-    const priced = { ...car, public_rates: [car.public_rates[0], [90000, null, null, null, null, null], car.public_rates[2]] }
+    expect(packages.map(p => packageFrom(p, cars))).toEqual([55000, 120000, 250000])
+    const priced = { ...car, public_rates: [car.public_rates[0], [null, 90000, null, null, null, null], car.public_rates[2]] }
     expect(packageFrom(packages[1], [priced])).toBe(90000)
+  })
+  it('offers half day in place of 4+ hours unless only 4+ hours has a price', () => {
+    expect(slotsFor([null, 1, 1, null, 1, 1])).toEqual([2, 3, 5, 6])
+    expect(slotsFor([null, 1, 1, 1, null, null])).toEqual([2, 3, 4, 6])
+    expect(slotsFor([null, null, null, null, null, null])).toEqual([2, 3, 5, 6])
+    expect(offeredSlot(1, [null, 1, 1, null, 1, 1])).toBe(2)
+    expect(offeredSlot(4, [null, 1, 1, null, 1, 1])).toBe(5)
+  })
+  it('suggests prices where longer bookings are better value', () => {
+    for (const s of STYLES) for (const id of [1, 2]) expect(rateWarning(guideFor(s, id))).toBeNull()
+    expect(guideFor('Luxury', 1)).toEqual([null, 550, 690, null, 790, 1390])
+    expect(guideFor('Muscle', 2)).toEqual([null, 1490, 1690, null, 1850, null])
   })
   it('flags rates that punish longer bookings', () => {
     expect(rateWarning([300, 550, 950, 1500, null, null])).toEqual({ slot: 3, rate: 950, shorter: 850 })
@@ -49,8 +63,8 @@ describe('search and pricing', () => {
     expect(rateWarning([null, null, null, null, null, null])).toBeNull()
   })
   it('applies budget, notice and the two car rule', () => {
-    expect(search([car], packages, { budget: '300' }, settings)).toHaveLength(1)
-    expect(search([car], packages, { budget: '299' }, settings)).toHaveLength(0)
+    expect(search([car], packages, { budget: '550' }, settings)).toHaveLength(1)
+    expect(search([car], packages, { budget: '549' }, settings)).toHaveLength(0)
     expect(search([car], packages, { date: perthDate(1) }, settings)).toHaveLength(0)
     expect(search([car], packages, { package: '3' }, settings)).toHaveLength(0)
     expect(search([car, { ...car, id: 'b' }], packages, { package: '3' }, settings)).toHaveLength(2)

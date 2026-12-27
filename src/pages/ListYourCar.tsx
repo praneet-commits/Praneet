@@ -4,7 +4,7 @@ import { useCatalogue } from '../App'
 import { Check, Input, Select, Trap } from '../components/Fields'
 import { rateWarning } from '../lib/availability'
 import { PREVIEW_MESSAGE, utm } from '../lib/api'
-import { DURATIONS, money, OCCASIONS, perthDate, showDate, SLOT_HOURS, STYLES } from '../lib/format'
+import { DURATIONS, guideFor, money, OCCASIONS, perthDate, showDate, SLOT_HOURS, STYLES } from '../lib/format'
 import { preparePhoto } from '../lib/photos'
 import { firstIssue, listingSteps } from '../lib/schemas'
 
@@ -47,7 +47,8 @@ export function ListYourCar() {
   const goTo = (n: number) => { setError(''); save({ step: n }); requestAnimationFrame(() => { scrollTo(0, 0); heading.current?.focus() }) }
   const text = (k: string, label: string, more: React.ComponentProps<'input'> & { hint?: string } = {}) =>
     <Input key={k} name={k} label={label} required value={d[k] ?? ''} onChange={e => save({ [k]: e.target.value })} {...more} />
-  const rates = d.publicRates ?? noRates()
+  // Older drafts can hold 1 hour and 4+ hours rates, which are no longer offered.
+  const rates = (d.publicRates ?? noRates()).map(r => r.map((x, i) => (i === 0 || i === 3 ? '' : x)))
 
   function addFiles(list: FileList | null) {
     const all = [...d!.files, ...Array.from(list ?? [])]
@@ -136,11 +137,13 @@ export function ListYourCar() {
           <Input label="Block a date you can’t do (optional)" type="date" min={perthDate()} value="" onChange={e => { if (e.target.value) save({ blocked: [...new Set([...d.blocked, e.target.value])].sort() }) }} />
           {d.blocked.length > 0 && <div className="chips">{d.blocked.map(b => <button type="button" key={b} className="chip" aria-label={`Unblock ${showDate(b)}`} onClick={() => save({ blocked: d.blocked.filter(x => x !== b) })}>{showDate(b)}, remove</button>)}</div>}
           <h3>Set your prices</h3>
-          <p>This is what customers pay. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. You need at least one rate. The 4+ hours rate is one flat total for any booking of 4 hours or more.</p>
+          <p>This is what customers pay. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. Bookings start at 2 hours. You need at least one rate.</p>
+          <button type="button" className="btn ghost small" onClick={() => save({ publicRates: [1, 2, 3].map(id => guideFor(d.style, id).map(r => (r == null ? '' : String(r)))) })}>Fill in our suggested prices</button>
+          <p className="fine">Suggested for {d.style === '4WD' || d.style === 'JDM' ? d.style : String(d.style).toLowerCase()} cars. Change any of them.</p>
           {packages.map(p => { const w = rateWarning((rates[p.id - 1] ?? []).map(r => Math.round(Number(r) * 100) || null)); return (
             <details key={p.id} className="rate-group" open={p.id === 1}>
               <summary>{p.name}</summary><p>{p.description}</p>
-              <div className="two">{DURATIONS.slice(1).map((label, i) => (
+              <div className="two">{DURATIONS.slice(1).map((label, i) => (i === 0 || i === 3 ? null :
                 <Input key={label} name={`rate-${p.id}-${i + 1}`} label={`${label}${i >= 4 ? ` (${SLOT_HOURS[i + 1]} hours)` : ''}`} type="number" min="1" step="0.01" inputMode="decimal" placeholder="By quote" value={rates[p.id - 1]?.[i] ?? ''}
                   onChange={e => { const r = rates.map(x => [...x]); r[p.id - 1][i] = e.target.value; save({ publicRates: r }) }} />
               ))}</div>

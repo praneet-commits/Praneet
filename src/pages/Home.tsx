@@ -7,8 +7,8 @@ import { Select } from '../components/Fields'
 import { Garage } from '../components/Garage'
 import { Packages } from '../components/Packages'
 import { Faq, Occasions, OwnerCall, Steps } from '../components/Sections'
-import { lowestPrice, ratesFor } from '../lib/availability'
-import { describe, durationLabel, DURATIONS, OCCASIONS, price, toQuery } from '../lib/format'
+import { lowestPrice, pooledRates, ratesFor, slotsFor } from '../lib/availability'
+import { describe, durationLabel, OCCASIONS, price, toQuery } from '../lib/format'
 import type { Filters } from '../lib/types'
 
 export function Home() {
@@ -16,6 +16,7 @@ export function Home() {
   const go = useNavigate()
   const [f, setF] = useState<Filters>({})
   const set = (k: keyof Filters) => (v: string) => setF(x => ({ ...x, [k]: v }))
+  const slots = slotsFor(pooledRates(cars, packages[0]))
   const from = lowestPrice(packages, cars)
   return (
     <>
@@ -28,7 +29,7 @@ export function Home() {
         <form className="finder" onSubmit={e => { e.preventDefault(); go('/cars?' + toQuery({ ...f, package: '1' })) }}>
           <Select label="Occasion" value={f.occasion ?? ''} onChange={set('occasion')} empty="Any occasion" options={Object.entries(OCCASIONS)} />
           <DatePicker value={f.date} onChange={set('date')} notice={settings.notice} />
-          <Select label="Duration" value={f.slot ?? ''} onChange={set('slot')} empty="Any duration" options={DURATIONS.slice(1).map((d, i) => [i + 1, d] as const)} />
+          <Select label="Duration" value={f.slot ?? ''} onChange={set('slot')} empty="Any duration" options={slots.map(s => [s, durationLabel(s)] as const)} />
           <button className="btn">Find cars</button>
         </form>
       </section>

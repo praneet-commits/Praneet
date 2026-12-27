@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCatalogue } from '../App'
 import { api, track, utm } from '../lib/api'
-import { isOpen, nearbyDates, packageFrom, ratesFor, TIMES, withinRadius } from '../lib/availability'
+import { isOpen, nearbyDates, packageFrom, offeredSlot, ratesFor, slotsFor, TIMES, withinRadius } from '../lib/availability'
 import { DURATIONS, durationLabel, isDate, lastDate, MAX_HOURS, OCCASIONS, perthDate, price, showDate, showRange, SLOT_HOURS } from '../lib/format'
 import { firstIssue, requestSchema } from '../lib/schemas'
 import type { Car } from '../lib/types'
@@ -19,13 +19,14 @@ export function BookingForm({ car }: { car: Car }) {
   const maxHours = Math.max(MAX_HOURS, car.schedule?.minimum ?? 1)
   const [date, setDate] = useState(isDate(get('date')) ? get('date') : '')
   // Keep the chosen duration if it has a price, otherwise open on the first one that does.
-  const pricedSlot = (id: number, current: number, keep = false) => {
+  const pricedSlot = (id: number, wanted: number, keep = false) => {
     const r = ratesFor(car, packages.find(p => p.id === id) ?? packages[0])
+    const current = offeredSlot(wanted, r)
     const first = r.findIndex((x, i) => x != null && i >= current - 1)
     return keep || r[current - 1] != null || first < 0 ? current : first + 1
   }
   const [packageId, setPackageId] = useState(Number(get('package')) || 1)
-  const [slot, setSlot] = useState(() => pricedSlot(packageId, DURATIONS[Number(get('slot'))] ? Number(get('slot')) : 1, !!get('slot') && !get('flexible')))
+  const [slot, setSlot] = useState(() => pricedSlot(packageId, DURATIONS[Number(get('slot'))] ? Number(get('slot')) : 2, !!get('slot') && !get('flexible')))
   const [extra, setExtra] = useState(String(Math.min(maxHours, Math.max(4, Number(get('hours')) || 4))))
   const [time, setTime] = useState(get('time'))
   const [occasion, setOccasion] = useState(car.occasions.includes(get('occasion')) ? get('occasion') : '')
@@ -42,6 +43,10 @@ export function BookingForm({ car }: { car: Car }) {
   const pkg = packages.find(p => p.id === packageId) ?? packages[0]
   const rates = ratesFor(car, pkg)
   const total = rates[slot - 1]
+  const shoot = packages.find(p => p.id === 2)
+  const carOnly = ratesFor(car, packages[0])[slot - 1]
+  const withShoot = shoot && ratesFor(car, shoot)[slot - 1]
+  const choose = (id: number) => { setPackageId(id); setSlot(s => pricedSlot(id, s)) }
   const guide = total == null ? packageFrom(pkg, [car]) : null
   const hours = slot === 4 ? Number(extra) : SLOT_HOURS[slot]
   const secondCars = (d: string, t: string) => cars.filter(c => c.id !== car.id && withinRadius(c, get('suburb'))
@@ -109,19 +114,24 @@ export function BookingForm({ car }: { car: Car }) {
             })}
           </select>
         </label>
-        <Select label="Package" name="packageId" value={String(pkg.id)} onChange={v => { setPackageId(Number(v)); setSlot(s => pricedSlot(Number(v), s)) }} options={packages.map(p => [p.id, p.name + (p.id === 1 ? ' (car only)' : '')] as const)} />
       </div>
-      <p className="fine">{pkg.description}</p>
+      <input type="hidden" name="packageId" value={pkg.id} />
       {suggestions.length > 0 && <div className="nearby"><p>Open dates nearby</p><div className="chips">{suggestions.map(d => <button type="button" className="chip" key={d} onClick={() => setDate(d)}>{showDate(d)}</button>)}</div></div>}
       <fieldset className="durations">
         <legend>How long</legend>
-        {DURATIONS.slice(1).map((d, i) => (
-          // Half day is also 4 hours, so skip it when only the 4+ hours rate has a price.
-          i === 4 && rates[4] == null && rates[3] != null && slot !== 5 ? null :
-          <label key={d}><input type="radio" name="slotId" value={i + 1} checked={slot === i + 1} onChange={() => setSlot(i + 1)} /><span>{durationLabel(i + 1)}</span><b>{price(rates[i])}</b></label>
+        {slotsFor(rates).map(s => (
+          <label key={s}><input type="radio" name="slotId" value={s} checked={slot === s} onChange={() => setSlot(s)} /><span>{durationLabel(s)}</span><b>{price(rates[s - 1])}</b></label>
         ))}
       </fieldset>
       {slot === 4 && <Input label="Number of hours" name="requestedHours" type="number" min="4" max={maxHours} step="1" required value={extra} hint={`Up to ${maxHours} hours. For longer, choose Full day and tell us in your notes.`} onChange={e => setExtra(e.target.value)} />}
+
+      {pkg.id === 3
+        ? <p className="addon">{pkg.name}. {pkg.description} <button type="button" className="link" onClick={() => choose(1)}>Book the car only</button></p>
+        : shoot && <label className="addon check">
+            <input type="checkbox" checked={pkg.id === 2} onChange={e => choose(e.target.checked ? 2 : 1)} />
+            <span><b>Add a photographer</b><small>20 edited photos and 1 reel</small></span>
+            <b>{carOnly != null && withShoot != null && withShoot > carOnly ? '+' + price(withShoot - carOnly) : 'By quote'}</b>
+          </label>}
 
       {details && (
         <div className="stack details">

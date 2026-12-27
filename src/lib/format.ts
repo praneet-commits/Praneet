@@ -7,13 +7,28 @@ export const OCCASIONS: Record<string, string> = {
   'brand-shoots': 'Brand shoot',
 }
 export const STYLES = ['Classic', 'Muscle', 'Supercar', 'Luxury', 'JDM', '4WD']
+export const MIN_HOURS = 2
 export const MAX_HOURS = 8 // longer than a full day is quoted by hand
 /** Index is the slot id used by the API. Index 0 is unused. */
 export const DURATIONS = ['', '1 hour', '2 hours', '3 hours', '4+ hours', 'Half day', 'Full day']
 export const SLOT_HOURS = [0, 1, 2, 3, 4, 4, 8]
 
+/** Suggested car prices in dollars by slot. Owners can change them. Adding a photographer is a flat amount on top. */
+const guide = (two: number, three: number, half: number, full: number) => [null, two, three, null, half, full]
+const everyday = guide(550, 690, 790, 1390)
+const collector = guide(690, 890, 1050, 1790)
+export const GUIDE_RATES: Record<string, (number | null)[]> = {
+  Luxury: everyday, JDM: everyday, '4WD': everyday,
+  Classic: collector, Muscle: collector,
+  Supercar: guide(990, 1250, 1490, 2490),
+}
+export const PHOTOGRAPHER = 800
+/** The photographer price covers up to a half day. A full day with a photographer is quoted by hand. */
+export const guideFor = (style: string, packageId: number) =>
+  (GUIDE_RATES[style] ?? everyday).map((r, i) => (r == null || packageId > 2 || (packageId === 2 && i === 5) ? null : r + (packageId === 2 ? PHOTOGRAPHER : 0)))
+
 export const durationLabel = (slot: number) =>
-  slot >= 5 ? `${DURATIONS[slot]}, ${SLOT_HOURS[slot]} hours` : DURATIONS[slot]
+  slot >= 5 ? `${DURATIONS[slot]}, ${SLOT_HOURS[slot]} hrs` : DURATIONS[slot]
 
 export const money = (cents: number) =>
   new Intl.NumberFormat('en-AU', {

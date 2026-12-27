@@ -1,5 +1,5 @@
 import suburbs from '../data/suburbs.json'
-import { SLOT_HOURS, isDate, lastDate, perthDate } from './format'
+import { MIN_HOURS, SLOT_HOURS, isDate, lastDate, perthDate } from './format'
 import type { Car, Filters, Package, Rates, Schedule, Settings } from './types'
 
 // These rules match the booking API, so a time shown as open here is accepted there.
@@ -56,13 +56,30 @@ export function withinRadius(car: Car, suburb?: string) {
   const d = distance(car.suburb, suburb)
   return !car.schedule?.radius || d == null || d <= car.schedule.radius
 }
+/** One hour bookings are not offered, so any one hour rate is ignored. */
 export const ratesFor = (car: Car, pkg: Package): Rates =>
-  car.sample ? pkg.rates : car.public_rates?.[pkg.id - 1] ?? Array(6).fill(null)
+  (car.sample ? pkg.rates : car.public_rates?.[pkg.id - 1] ?? Array(6).fill(null)).map((r, i) => (i === 0 ? null : r))
+
+/** Durations to offer. "4+ hours" and "Half day" overlap, so show Half day unless only 4+ hours has a price. */
+export const slotsFor = (rates: Rates) => {
+  const four = rates[3] != null
+  return [2, 3, 4, 5, 6].filter(s => (s === 4 ? four : s === 5 ? !four || rates[4] != null : true))
+}
+/** Moves a duration that is no longer offered to the nearest one that is. */
+export const offeredSlot = (slot: number, rates: Rates) => {
+  const slots = slotsFor(rates)
+  return slots.includes(slot) ? slot : slot === 4 ? 5 : slot === 5 ? 4 : 2
+}
+/** Which durations any car has priced, for the search filters. */
+export const pooledRates = (cars: Car[], pkg: Package): Rates =>
+  cars.map(c => ratesFor(c, pkg)).reduce<Rates>((all, r) => all.map((x, i) => x ?? r[i]), Array(6).fill(null))
 
 /** With no duration chosen, fall back to the car's own minimum. */
 export function withDuration(car: Car, f: Filters): Filters {
   if (f.slot) return f
-  const n = car.schedule?.minimum || 1
+  const n = Math.max(MIN_HOURS, car.schedule?.minimum || 1)
+  const r = car.public_rates?.[Number(f.package || 1) - 1]
+  if (n === 4 && r?.[3] == null) return { ...f, slot: '5' }
   return { ...f, slot: String(Math.min(4, n)), hours: n >= 4 ? String(n) : undefined }
 }
 export function quote(car: Car, packages: Package[], f: Filters) {
@@ -76,7 +93,7 @@ export function lowestPrice(packages: Package[], cars: Car[]) {
 }
 /** Lowest owner rate for a package. Falls back to the guide rate set for the package in admin. */
 export const packageFrom = (p: Package, cars: Car[]) =>
-  lowestPrice([p], cars) ?? p.rates.reduce<number | null>((a, b) => (b == null ? a : a == null ? b : Math.min(a, b)), null)
+  lowestPrice([p], cars) ?? p.rates.slice(1).reduce<number | null>((a, b) => (b == null ? a : a == null ? b : Math.min(a, b)), null)
 /** First duration that costs more than booking shorter slots back to back, such as 3 hours at $950 against 3 x $300. */
 export function rateWarning(rates: (number | null)[]) {
   const best: number[] = [0]
