@@ -30,7 +30,7 @@ export const OwnerCall = () => (
     <img src={fastback} alt="" loading="lazy" />
     <div className="wrap">
       <h2 className="big">Put your car to work</h2>
-      <p>It costs you money sitting in the garage. Turn it into a source of income. You set the price, choose the dates and do the driving.</p>
+      <p>It costs you money sitting in the garage. Turn it into a source of income. You set the price, do the driving and keep 70%.</p>
       <Link className="btn white" to="/list-your-car">List your car</Link>
     </div>
   </section>

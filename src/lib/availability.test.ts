@@ -40,7 +40,7 @@ describe('search and pricing', () => {
     expect(lowestPrice(packages, cars)).toBe(55000)
   })
   it('uses the guide rate only when no owner has priced the package', () => {
-    expect(packages.map(p => packageFrom(p, cars))).toEqual([55000, 120000, 250000])
+    expect(packages.map(p => packageFrom(p, cars))).toEqual([55000, 135000, 390000])
     const priced = { ...car, public_rates: [car.public_rates[0], [null, 90000, null, null, null, null], car.public_rates[2]] }
     expect(packageFrom(packages[1], [priced])).toBe(90000)
   })

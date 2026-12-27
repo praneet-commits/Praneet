@@ -97,6 +97,7 @@ export function ListYourCar() {
         {step === 0 && <>
         <p>You already pay for the rego, insurance and servicing. Let your car bring some of that back.</p>
         <ul className="owner-points">
+          <li><b>You keep 70%.</b> That’s your share of the car price on every booking.</li>
           <li><b>You set the price.</b> Charge what your car and your time are worth.</li>
           <li><b>You choose the dates.</b> Block any day you want it for yourself.</li>
           <li><b>You keep the keys.</b> Customers never drive it.</li>
@@ -137,7 +138,7 @@ export function ListYourCar() {
           <Input label="Block a date you can’t do (optional)" type="date" min={perthDate()} value="" onChange={e => { if (e.target.value) save({ blocked: [...new Set([...d.blocked, e.target.value])].sort() }) }} />
           {d.blocked.length > 0 && <div className="chips">{d.blocked.map(b => <button type="button" key={b} className="chip" aria-label={`Unblock ${showDate(b)}`} onClick={() => save({ blocked: d.blocked.filter(x => x !== b) })}>{showDate(b)}, remove</button>)}</div>}
           <h3>Set your prices</h3>
-          <p>This is what customers pay. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. Bookings start at 2 hours. You need at least one rate.</p>
+          <p>This is what customers pay. You keep 70% of the car price. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. Bookings start at 2 hours. You need at least one rate.</p>
           <button type="button" className="btn ghost small" onClick={() => save({ publicRates: [1, 2, 3].map(id => guideFor(d.style, id).map(r => (r == null ? '' : String(r)))) })}>Fill in our suggested prices</button>
           <p className="fine">Suggested for {d.style === '4WD' || d.style === 'JDM' ? d.style : String(d.style).toLowerCase()} cars. Change any of them.</p>
           {packages.map(p => { const w = rateWarning((rates[p.id - 1] ?? []).map(r => Math.round(Number(r) * 100) || null)); return (

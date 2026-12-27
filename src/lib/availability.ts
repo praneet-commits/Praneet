@@ -1,5 +1,5 @@
 import suburbs from '../data/suburbs.json'
-import { MIN_HOURS, SLOT_HOURS, isDate, lastDate, perthDate } from './format'
+import { MIN_HOURS, PACKAGE_FROM, SLOT_HOURS, isDate, lastDate, perthDate } from './format'
 import type { Car, Filters, Package, Rates, Schedule, Settings } from './types'
 
 // These rules match the booking API, so a time shown as open here is accepted there.
@@ -91,9 +91,9 @@ export function lowestPrice(packages: Package[], cars: Car[]) {
   const all = cars.flatMap(c => packages.flatMap(p => ratesFor(c, p))).filter((x): x is number => x != null)
   return all.length ? Math.min(...all) : null
 }
-/** Lowest owner rate for a package. Falls back to the guide rate set for the package in admin. */
+/** Lowest owner rate for a package. Falls back to our guide price, then the package rate in admin. */
 export const packageFrom = (p: Package, cars: Car[]) =>
-  lowestPrice([p], cars) ?? p.rates.slice(1).reduce<number | null>((a, b) => (b == null ? a : a == null ? b : Math.min(a, b)), null)
+  lowestPrice([p], cars) ?? PACKAGE_FROM[p.id] ?? p.rates.slice(1).reduce<number | null>((a, b) => (b == null ? a : a == null ? b : Math.min(a, b)), null)
 /** First duration that costs more than booking shorter slots back to back, such as 3 hours at $950 against 3 x $300. */
 export function rateWarning(rates: (number | null)[]) {
   const best: number[] = [0]

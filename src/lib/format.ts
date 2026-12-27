@@ -23,6 +23,8 @@ export const GUIDE_RATES: Record<string, (number | null)[]> = {
   Supercar: guide(990, 1250, 1490, 2490),
 }
 export const PHOTOGRAPHER = 800
+/** From prices in cents for packages no owner has priced yet. These replace the sample package rates in admin. */
+export const PACKAGE_FROM: Record<number, number> = { 2: 135000, 3: 390000 }
 /** The photographer price covers up to a half day. A full day with a photographer is quoted by hand. */
 export const guideFor = (style: string, packageId: number) =>
   (GUIDE_RATES[style] ?? everyday).map((r, i) => (r == null || packageId > 2 || (packageId === 2 && i === 5) ? null : r + (packageId === 2 ? PHOTOGRAPHER : 0)))
