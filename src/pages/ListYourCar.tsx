@@ -1,10 +1,12 @@
 import { delMany, getMany, setMany } from 'idb-keyval'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useCatalogue } from '../App'
 import { Check, Input, Select, Trap } from '../components/Fields'
 import { rateWarning } from '../lib/availability'
 import { PREVIEW_MESSAGE, utm } from '../lib/api'
 import { DURATIONS, guideFor, money, OCCASIONS, perthDate, showDate, SLOT_HOURS, STYLES } from '../lib/format'
+import { OWNER_SHARE, PAYOUT_DAYS } from '../lib/legal'
 import { preparePhoto } from '../lib/photos'
 import { firstIssue, listingSteps } from '../lib/schemas'
 
@@ -63,7 +65,7 @@ export function ListYourCar() {
     if (progress !== null) return
     setError('')
     const website = (e.currentTarget.elements.namedItem('website') as HTMLInputElement).value
-    const { files: photos, ...rest } = d!
+    const { files: photos, fee: _, ...rest } = d! // older drafts can hold a preferred payout
     const data = { ...rest, publicRates: rates, count: photos.length, utm, website }
     try {
       listingSteps[step].parse(data)
@@ -97,7 +99,7 @@ export function ListYourCar() {
         {step === 0 && <>
         <p>You already pay for the rego, insurance and servicing. Let your car bring some of that back.</p>
         <ul className="owner-points">
-          <li><b>You keep 70%.</b> That’s your share of the car price on every booking.</li>
+          <li><b>You keep {OWNER_SHARE}%.</b> That’s your share of the car price, paid within {PAYOUT_DAYS} business days after each event.</li>
           <li><b>You set the price.</b> Charge what your car and your time are worth.</li>
           <li><b>You choose the dates.</b> Block any day you want it for yourself.</li>
           <li><b>You keep the keys.</b> Customers never drive it.</li>
@@ -138,7 +140,7 @@ export function ListYourCar() {
           <Input label="Block a date you can’t do (optional)" type="date" min={perthDate()} value="" onChange={e => { if (e.target.value) save({ blocked: [...new Set([...d.blocked, e.target.value])].sort() }) }} />
           {d.blocked.length > 0 && <div className="chips">{d.blocked.map(b => <button type="button" key={b} className="chip" aria-label={`Unblock ${showDate(b)}`} onClick={() => save({ blocked: d.blocked.filter(x => x !== b) })}>{showDate(b)}, remove</button>)}</div>}
           <h3>Set your prices</h3>
-          <p>This is what customers pay. You keep 70% of the car price. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. Bookings start at 2 hours. You need at least one rate.</p>
+          <p>This is what customers pay. You keep {OWNER_SHARE}% of the car price, paid within {PAYOUT_DAYS} business days after the event. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. Bookings start at 2 hours. You need at least one rate.</p>
           <button type="button" className="btn ghost small" onClick={() => save({ publicRates: [1, 2, 3].map(id => guideFor(d.style, id).map(r => (r == null ? '' : String(r)))) })}>Fill in our suggested prices</button>
           <p className="fine">Suggested for {d.style === '4WD' || d.style === 'JDM' ? d.style : String(d.style).toLowerCase()} cars. Change any of them.</p>
           {packages.map(p => { const w = rateWarning((rates[p.id - 1] ?? []).map(r => Math.round(Number(r) * 100) || null)); return (
@@ -151,11 +153,11 @@ export function ListYourCar() {
               {w && <p className="error" role="status">{DURATIONS[w.slot]} at {money(w.rate)} costs more than shorter bookings back to back ({money(w.shorter)}). Lower it so longer bookings are better value.</p>}
             </details>
           )})}
-          <Input label="Your preferred payout per booking ($, optional)" hint="Private. Only we see this." type="number" min="0" step="0.01" value={d.fee ?? ''} onChange={e => save({ fee: e.target.value || undefined })} />
         </>}
         {step === 4 && <>
           <p>You decide whether guests may ride as passengers. Only agree if you can do so legally and your insurance covers it.</p>
           {Object.entries(AGREE).map(([k, label]) => <Check key={k} required checked={!!d[k]} onChange={e => save({ [k]: e.target.checked })}>{label}</Check>)}
+          <p>Sending this means you agree to our <Link className="link" to="/terms#owners" target={__PREVIEW__ ? undefined : '_blank'}>owner terms</Link>, including the {OWNER_SHARE}/{100 - OWNER_SHARE} split and payouts.</p>
         </>}
         <p className="error" role="alert">{error}</p>
         {progress !== null && <div role="status">{progress === 0 ? 'Preparing your photos' : progress >= 100 ? 'Saving your application' : `Uploading, ${progress}%`}<progress max={100} value={progress > 0 && progress < 100 ? progress : undefined} /></div>}

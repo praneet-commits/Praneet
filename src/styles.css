@@ -321,6 +321,9 @@ p.addon { display: block; }
 progress { display: block; width: 100%; accent-color: var(--oxblood); margin-top: .5rem; }
 .policy { display: grid; gap: 1.25rem; margin-inline: auto; min-height: 55vh; align-content: start; }
 .policy p { white-space: pre-line; }
+.policy section { scroll-margin-top: 6rem; }
+.policy h2 { font-size: 1.5rem; margin: 1rem 0 .75rem; }
+.policy ul { display: grid; gap: .6rem; list-style: disc; padding-left: 1.2rem; }
 
 /* footer */
 .site-footer { background: var(--black); color: var(--white); padding-block: clamp(3.5rem, 7vw, 6rem) 2.5rem; }
