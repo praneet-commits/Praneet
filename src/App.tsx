@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { CookieChoice } from './components/CookieChoice'
 import { Footer } from './components/Footer'
@@ -13,8 +13,9 @@ import { ListYourCar } from './pages/ListYourCar'
 import { Occasion } from './pages/Occasion'
 import { Contact, HowItWorks, NotFound, Policy, Questions } from './pages/Simple'
 
+const Admin = lazy(() => import('./admin/Admin'))
 const TITLES: Record<string, string> = {
-  '': 'Cool cars for big moments', cars: 'Cars to book', 'how-it-works': 'How it works', questions: 'Questions',
+  admin: 'Admin', '': 'Cool cars for big moments', cars: 'Cars to book', 'how-it-works': 'How it works', questions: 'Questions',
   contact: 'Contact', 'list-your-car': 'Earn from your car', terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds',
 }
 const Context = createContext<Catalogue>(null!)
@@ -56,6 +57,9 @@ export function App() {
         ? <><h1>Garage Club did not load</h1><p>{error}</p><button className="btn" onClick={load}>Try again</button></>
         : <p role="status">Opening Garage Club</p>}
     </main>
+  )
+  if (/^\/admin\/?$/.test(pathname)) return (
+    <Context value={data}><Suspense fallback={<main className="wrap page status"><p role="status">Opening admin</p></main>}><Admin reload={load} /></Suspense></Context>
   )
   return (
     <Context value={data}>

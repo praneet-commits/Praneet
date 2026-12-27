@@ -29,7 +29,7 @@ export function Footer() {
           <nav aria-label="Garage Club">
             <h2>Garage Club</h2>
             <Link to="/list-your-car">Earn from your car</Link><Link to="/contact">Contact</Link>
-            {!__PREVIEW__ && <a href="/admin">Admin</a>}
+            <Link to="/admin">Admin</Link>
           </nav>
         </div>
         <div className="foot-end">

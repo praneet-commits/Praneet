@@ -10,7 +10,7 @@ Public website for Garage Club Perth. React, TypeScript and Vite.
 
 ## What it covers
 
-Home, cars, car and booking request, occasions, how it works, questions, contact, list your car, terms, privacy, refunds.
+Home, cars, car and booking request, occasions, how it works, questions, contact, list your car, terms, privacy, refunds, admin.
 
 It uses the existing backend on the same origin and changes nothing about it:
 
@@ -21,11 +21,17 @@ It uses the existing backend on the same origin and changes nothing about it:
 | `POST /api/enquiries` | contact form |
 | `POST /api/application` | car listings with photos |
 | `POST /api/track` | funnel events |
+| `GET /api/admin` | everything in the admin |
+| `POST /api/admin/car`, `/api/admin/calendar`, `/api/admin/save` | admin changes |
+| `GET /api/admin/photo/:id` | uploaded photos |
 
 ## Not rebuilt
 
-`/admin`, `/owner` and `/booking/:token` still belong to the existing app. When this goes live, keep those
-routes and their assets served by the old build, and send every other path to `dist/index.html`.
+`/owner`, `/booking/:token` and the ChatGPT sign in and sign out routes still belong to the existing app. When this
+goes live, keep those routes and their assets served by the old build, and send every other path to `dist/index.html`.
+The backend must keep checking who is signed in on every `/api/admin` route. The admin page itself holds no private data.
+
+`docs/chatgpt-prompts.md` has the prompts for putting this live and for connecting email alerts.
 
 ## Where things are
 
