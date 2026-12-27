@@ -32,7 +32,7 @@ export function Header() {
           <NavLink to="/how-it-works">How it works</NavLink>
           <Link to="/#packages">Packages</Link>
           <NavLink to="/questions">Questions</NavLink>
-          <Link to="/list-your-car" className="btn small">List your car</Link>
+          <Link to="/list-your-car" className="btn small">Earn from your car</Link>
         </nav>
       </div>
     </header>

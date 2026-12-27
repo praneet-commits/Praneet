@@ -35,7 +35,7 @@ export function ListYourCar() {
     getMany(KEYS).then(([a, b]) => setD({ ...fresh(), ...a, files: a?.files ?? b ?? [] })).catch(() => setD(fresh()))
   }, [])
 
-  if (sent) return <div className="wrap page status"><h1 className="big">Application sent</h1><p>We’ll review your car and contact you by email.</p></div>
+  if (sent) return <div className="wrap page status"><h1 className="big">Application sent</h1><p>We’ll review your car and email you about getting it ready to earn.</p></div>
   if (!d) return null
   const step = d.step
   const save = (patch: Partial<Draft>) => {
@@ -92,8 +92,16 @@ export function ListYourCar() {
   return (
     <div className="wrap page listing">
       <div className="listing-side">
-        <h1 className="big">List your car</h1>
-        <p>You set the rates, block the dates you want and drive it yourself.</p>
+        <h1 className="big">Put your car to work</h1>
+        {step === 0 && <>
+        <p>You already pay for the rego, insurance and servicing. Let your car bring some of that back.</p>
+        <ul className="owner-points">
+          <li><b>You set the price.</b> Charge what your car and your time are worth.</li>
+          <li><b>You choose the dates.</b> Block any day you want it for yourself.</li>
+          <li><b>You keep the keys.</b> Customers never drive it.</li>
+        </ul>
+        <p className="fine">Income depends on bookings, which aren’t guaranteed.</p>
+        </>}
         <ol className="progress">{STEPS.map((s, i) => <li key={s} aria-current={i === step ? 'step' : undefined} className={i < step ? 'past' : ''}>{s}</li>)}</ol>
       </div>
       <form className="stack" onSubmit={submit} key={step}>
@@ -127,8 +135,8 @@ export function ListYourCar() {
           </fieldset>
           <Input label="Block a date you can’t do (optional)" type="date" min={perthDate()} value="" onChange={e => { if (e.target.value) save({ blocked: [...new Set([...d.blocked, e.target.value])].sort() }) }} />
           {d.blocked.length > 0 && <div className="chips">{d.blocked.map(b => <button type="button" key={b} className="chip" aria-label={`Unblock ${showDate(b)}`} onClick={() => save({ blocked: d.blocked.filter(x => x !== b) })}>{showDate(b)}, remove</button>)}</div>}
-          <h3>What customers pay</h3>
-          <p>Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. You need at least one rate. The 4+ hours rate is one flat total for any booking of 4 hours or more.</p>
+          <h3>Set your prices</h3>
+          <p>This is what customers pay. Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. You need at least one rate. The 4+ hours rate is one flat total for any booking of 4 hours or more.</p>
           {packages.map(p => { const w = rateWarning((rates[p.id - 1] ?? []).map(r => Math.round(Number(r) * 100) || null)); return (
             <details key={p.id} className="rate-group" open={p.id === 1}>
               <summary>{p.name}</summary><p>{p.description}</p>

@@ -28,7 +28,7 @@ export function Footer() {
           </nav>
           <nav aria-label="Garage Club">
             <h2>Garage Club</h2>
-            <Link to="/list-your-car">List your car</Link><Link to="/contact">Contact</Link>
+            <Link to="/list-your-car">Earn from your car</Link><Link to="/contact">Contact</Link>
             {!__PREVIEW__ && <a href="/admin">Admin</a>}
           </nav>
         </div>

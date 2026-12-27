@@ -41,7 +41,7 @@ export function Cars() {
 
   return (
     <div className="wrap page">
-      <h1 className="big">{!found.length ? 'No cars found' : `${found.length} ${found.length === 1 ? 'car' : 'cars'}${f.date ? ` for ${showDate(f.date)}` : ' to book'}`}</h1>
+      <h1 className="big">{needsPair ? 'Full Production' : !found.length ? 'No cars found' : `${found.length} ${found.length === 1 ? 'car' : 'cars'}${f.date ? ` for ${showDate(f.date)}` : ' to book'}`}</h1>
       <div className="filters">
         <Select label="Occasion" value={f.occasion ?? ''} onChange={set('occasion')} empty="Any occasion" options={Object.entries(OCCASIONS)} />
         <DatePicker value={f.date} onChange={set('date')} notice={settings.notice} />
@@ -72,11 +72,11 @@ export function Cars() {
         {found.length > 0 ? <CarGrid cars={found} filters={f} /> : (
           <div className="empty-state">
             <div>
-              <h2>{needsPair ? 'Full Production needs two cars' : 'No cars match those details'}</h2>
+              <h2>{needsPair ? 'Full Production is booked by enquiry' : 'No cars match those details'}</h2>
               {otherTimes.length > 0 && <><p>Other start times on {showDate(f.date!)}</p><div className="chips">{otherTimes.map(t => <button key={t} className="chip" onClick={() => change({ time: t })}>{showTime(t)}</button>)}</div></>}
               {otherDates.length > 0 && <><p>Open dates nearby</p><div className="chips">{otherDates.map(d => <button key={d} className="chip" onClick={() => change({ date: d })}>{showDate(d)}</button>)}</div></>}
               {needsPair
-                ? <><p>We have one car listed right now. Book it with a photographer, or tell us what you need.</p><button className="btn ghost" onClick={() => change({ package: '2' })}>Switch to Arrive and Shoot</button></>
+                ? <><p>Tell us your date and what you want to capture, and we’ll plan it with you. Or book a car and photographer now.</p><button className="btn ghost" onClick={() => change({ package: '2' })}>Switch to Arrive and Shoot</button></>
                 : !otherTimes.length && !otherDates.length && <><p>Try another package, time or budget. Or tell us what you’re after.</p><button className="btn ghost" onClick={() => setParams({}, { replace: true })}>Clear all filters</button></>}
             </div>
             <div><h2>Tell us what you want</h2><Enquiry /></div>

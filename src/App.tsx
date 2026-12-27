@@ -15,7 +15,7 @@ import { Contact, HowItWorks, NotFound, Policy, Questions } from './pages/Simple
 
 const TITLES: Record<string, string> = {
   '': 'Cool cars for big moments', cars: 'Cars to book', 'how-it-works': 'How it works', questions: 'Questions',
-  contact: 'Contact', 'list-your-car': 'List your car', terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds',
+  contact: 'Contact', 'list-your-car': 'Earn from your car', terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds',
 }
 const Context = createContext<Catalogue>(null!)
 export const useCatalogue = () => useContext(Context)

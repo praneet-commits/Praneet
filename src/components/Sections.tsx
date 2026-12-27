@@ -29,8 +29,8 @@ export const OwnerCall = () => (
   <section className="owner">
     <img src={fastback} alt="" loading="lazy" />
     <div className="wrap">
-      <h2 className="big">Your car should be out more</h2>
-      <p>List it with Garage Club. You set the rates, block the dates you want and drive it yourself.</p>
+      <h2 className="big">Put your car to work</h2>
+      <p>It costs you money sitting in the garage. Turn it into a source of income. You set the price, choose the dates and do the driving.</p>
       <Link className="btn white" to="/list-your-car">List your car</Link>
     </div>
   </section>

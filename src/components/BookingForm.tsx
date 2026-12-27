@@ -68,7 +68,7 @@ export function BookingForm({ car }: { car: Car }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
-    if (needsPair) return setError('Full Production needs two cars. Choose another package.')
+    if (needsPair) return setError('Full Production is booked by enquiry. Send us a message from the contact page, or choose another package.')
     if (!times.length) { dateButton.current?.focus(); return setError(date ? 'That date is not available. Choose another.' : 'Choose your event date.') }
     if (!timeOk) { e.currentTarget.querySelector<HTMLElement>('[name=time]')?.focus(); return setError('Choose a start time.') }
     if (!details) { track('date checked', { id: car.id }); return setDetails(true) }
