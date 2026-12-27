@@ -31,7 +31,7 @@ It uses the existing backend on the same origin and changes nothing about it:
 goes live, keep those routes and their assets served by the old build, and send every other path to `dist/index.html`.
 The backend must keep checking who is signed in on every `/api/admin` route. The admin page itself holds no private data.
 
-`docs/chatgpt-prompts.md` has the prompts for putting this live and for connecting email alerts.
+`docs/full-site-prompt.md` describes the whole site in one prompt. `docs/chatgpt-prompts.md` has shorter prompts for putting this live and for connecting email alerts.
 
 ## Where things are
 

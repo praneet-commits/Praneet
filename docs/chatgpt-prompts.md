@@ -1,6 +1,8 @@
 # Prompts for the ChatGPT project
 
-Paste these into the project that built the original site. Do them in order, one at a time.
+**Use [full-site-prompt.md](full-site-prompt.md) instead if you want everything done in one go.** It covers both prompts below.
+
+Otherwise, paste these into the project that built the original site. Do them in order, one at a time.
 
 ## 1. Put the new design live
 
