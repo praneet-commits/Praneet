@@ -3,13 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { useCatalogue } from '../App'
 import { CarGrid } from '../components/CarCard'
 import { DatePicker } from '../components/DatePicker'
-import { Check, Input, Select } from '../components/Fields'
+import { Input, Select } from '../components/Fields'
 import { Enquiry } from '../components/Sections'
 import { nearbyDates, offeredSlot, pooledRates, search, slotsFor, SUBURBS, TIMES } from '../lib/availability'
 import { durationLabel, DURATIONS, isDate, MAX_HOURS, OCCASIONS, showDate, showTime, STYLES, toQuery } from '../lib/format'
 import type { Filters } from '../lib/types'
 
-const EXTRA = ['time', 'suburb', 'radius', 'budget', 'style', 'make', 'colour', 'review', 'travel', 'sort'] as const
+const EXTRA = ['time', 'suburb', 'radius', 'budget', 'style', 'make', 'colour', 'review', 'sort'] as const
 const unique = (x: string[]) => [...new Set(x)].sort()
 
 export function Cars() {
@@ -65,7 +65,6 @@ export function Cars() {
         <Select label="Colour" value={f.colour ?? ''} onChange={set('colour')} empty="All colours" options={unique(cars.map(c => c.colour))} />
         <Select label="Availability" value={f.review ?? ''} onChange={set('review')} empty="All cars" options={[['preapproved', 'Owner has set times'], ['owner', 'Owner confirms each date']]} />
         <Select label="Sort by" value={f.sort ?? 'price'} onChange={v => set('sort')(v === 'price' ? '' : v)} options={[['price', 'Lowest price'], ['distance', 'Nearest to event']]} />
-        <Check checked={!!f.travel} onChange={e => set('travel')(e.target.checked ? '1' : '')}>Owner considers passengers</Check>
         <button type="button" className="link" onClick={() => setParams({}, { replace: true })}>Clear all filters</button>
         {f.suburb && <p className="fine">Distances are approximate, measured between suburb centres. <a href="https://github.com/matthewproctor/australianpostcodes">Suburb data by Matthew Proctor</a></p>}
       </div>

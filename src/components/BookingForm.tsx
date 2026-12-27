@@ -9,7 +9,7 @@ import type { Car } from '../lib/types'
 import { DatePicker, type DayState } from './DatePicker'
 import { Check, Input, Select, Trap } from './Fields'
 
-type Receipt = { reference: string; price?: string; duration?: string; travelRequest?: string; outside?: boolean; time: string }
+type Receipt = { reference: string; price?: string; duration?: string; outside?: boolean; time: string }
 const PARTS = [['Morning', '06:00', '12:00'], ['Afternoon', '12:00', '17:00'], ['Evening', '17:00', '24:00'], ['Overnight', '00:00', '06:00']] as const
 
 export function BookingForm({ car }: { car: Car }) {
@@ -92,7 +92,6 @@ export function BookingForm({ car }: { car: Car }) {
         <div><dt>Car</dt><dd>{car.name}, {pkg.name}</dd></div>
         <div><dt>When</dt><dd>{showDate(date)}, {showRange(receipt.time, hours)}</dd></div>
         <div><dt>Total</dt><dd>{receipt.price ?? price(total)}</dd></div>
-        {receipt.travelRequest && <div><dt>Passengers</dt><dd>{receipt.travelRequest}</dd></div>}
       </dl>
       <p>We’ll contact you about availability and payment. Your date is not reserved yet and no payment has been taken.</p>
       <Link className="btn ghost" to="/">Back to home</Link>
@@ -143,8 +142,7 @@ export function BookingForm({ car }: { car: Car }) {
             <Input label="Suburb" name="suburb" required defaultValue={get('suburb')} autoComplete="address-level2" />
             <Input label="Postcode" name="postcode" required inputMode="numeric" pattern="\d{4}" title="Four digits" autoComplete="postal-code" value={postcode} onChange={e => setPostcode(e.target.value)} />
           </div>
-          <label className="field"><span>Notes (optional)</span><textarea className="control" name="notes" rows={3} maxLength={3000} placeholder="Timings, access, or the route and number of guests if you’d like a ride" /></label>
-          <Check name="guestTravel" defaultChecked={get('travel') === '1'}>Ask the owner about taking passengers</Check>
+          <label className="field"><span>Notes (optional)</span><textarea className="control" name="notes" rows={3} maxLength={3000} placeholder="Timings, parking, access or the shots you want" /></label>
           <h2>Your details</h2>
           <Input label="Full name" name="name" required autoComplete="name" />
           <Input label="Email" name="email" type="email" required autoComplete="email" />
@@ -155,7 +153,7 @@ export function BookingForm({ car }: { car: Car }) {
           <h2>Before you send</h2>
           <Check name="adult" required>I’m 18 or older</Check>
           <Check name="permission" required>I have permission to use this location</Check>
-          <Check name="ownerDiscretion" required>Only the owner drives, and passengers are up to them</Check>
+          <Check name="ownerDiscretion" required>Only the owner drives, and the car doesn’t carry passengers</Check>
           <Check name="terms" required>This is a request, not a confirmed booking, and you can contact me about it</Check>
           <Link className="link" to="/terms" target={__PREVIEW__ ? undefined : '_blank'}>Read the terms</Link>
           {outside && <p className="note">That postcode is outside our usual area. Send it anyway and we’ll check.</p>}

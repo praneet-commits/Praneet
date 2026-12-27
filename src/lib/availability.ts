@@ -109,9 +109,7 @@ export function rateWarning(rates: (number | null)[]) {
 
 function matches(car: Car, f: Filters, s: Settings) {
   const g = withDuration(car, f)
-  const c = car.schedule || DEFAULT_SCHEDULE
   return (!g.occasion || car.occasions.includes(g.occasion))
-    && (!g.travel || c.passengers)
     && withinRadius(car, g.suburb)
     && (!g.date || (g.date >= perthDate(s.notice) && g.date <= lastDate()))
     && isOpen(car, g.date, g.time, hoursFor(g))

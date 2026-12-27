@@ -155,7 +155,7 @@ export function ListYourCar() {
           )})}
         </>}
         {step === 4 && <>
-          <p>You decide whether guests may ride as passengers. Only agree if you can do so legally and your insurance covers it.</p>
+          <p>Your car is booked for photos and display. You don’t carry customers or their guests.</p>
           {Object.entries(AGREE).map(([k, label]) => <Check key={k} required checked={!!d[k]} onChange={e => save({ [k]: e.target.checked })}>{label}</Check>)}
           <p>Sending this means you agree to our <Link className="link" to="/terms#owners" target={__PREVIEW__ ? undefined : '_blank'}>owner terms</Link>, including the {OWNER_SHARE}/{100 - OWNER_SHARE} split and payouts.</p>
         </>}

@@ -36,7 +36,6 @@ export const requestSchema = z.object({
   adult: on,
   permission: on,
   ownerDiscretion: on,
-  guestTravel: on.optional(),
   requestedHours: z.coerce.number().int().min(4).max(24).optional(),
   terms: on,
   minor: z.string().optional(),

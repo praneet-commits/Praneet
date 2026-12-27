@@ -54,7 +54,7 @@ export function CarPage() {
             <div><dt>Style</dt><dd>{car.style}</dd></div>
             <div><dt>Good for</dt><dd>{list.join(', ').replace(/^./, c => c.toUpperCase())}</dd></div>
             <div><dt>Who drives</dt><dd>Only the owner. They bring the car to you and stay with it.</dd></div>
-            <div><dt>Passengers</dt><dd>At the owner’s discretion. Ask in your request.</dd></div>
+            <div><dt>Passengers</dt><dd>None. The car is for photos and display.</dd></div>
             <div><dt>Payment</dt><dd>Nothing now. We arrange it with you once the date is confirmed.</dd></div>
           </dl>
         </div>

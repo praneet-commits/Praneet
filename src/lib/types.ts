@@ -48,7 +48,7 @@ export type Catalogue = { settings: Settings; cars: Car[]; packages: Package[] }
 export type Filters = Partial<
   Record<
     | 'occasion' | 'date' | 'time' | 'package' | 'slot' | 'hours' | 'suburb' | 'radius'
-    | 'budget' | 'style' | 'make' | 'colour' | 'review' | 'sort' | 'travel',
+    | 'budget' | 'style' | 'make' | 'colour' | 'review' | 'sort',
     string
   >
 >

@@ -38,7 +38,7 @@ export const TERMS: Section[] = [
     title: 'On the day',
     points: [
       'Only the owner drives, and the owner stays with the car.',
-      'Passengers can only ride if the owner agrees and it’s legal, safe and insured. A booking doesn’t guarantee a ride.',
+      'The car is booked for photos and display. It doesn’t carry you or your guests, so please arrange separate transport.',
       'You need permission to use the location, and there must be safe, legal space to park.',
       'Your time starts at the booked start time. Extra time depends on the owner, and we agree on the price with you first.',
       'No smoking, food or drink in or on the car unless the owner says yes.',
@@ -86,7 +86,7 @@ export const TERMS: Section[] = [
       'You own the car or have authority to list it, and your listing is accurate.',
       'The car is registered, roadworthy and clean, and you hold a current licence for it.',
       'Your insurance covers paid bookings like these. Many private policies don’t, so check with your insurer before your first booking.',
-      'You only carry passengers if you hold any authorisation that paid passenger travel needs in Western Australia.',
+      'You don’t carry customers or their guests in the car, even if they ask.',
       'You never drive for a booking after drinking alcohol or using drugs.',
       'You arrive on time, stay with the car and tell us straight away if you can’t make it.',
       'You work for yourself. You’re not an employee of Garage Club.',
