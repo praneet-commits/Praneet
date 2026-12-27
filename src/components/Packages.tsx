@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../App'
-import { lowestPrice } from '../lib/availability'
+import { packageFrom } from '../lib/availability'
 import { INCLUDED } from '../lib/content'
 import { price } from '../lib/format'
 
@@ -18,7 +18,7 @@ export function Packages({ only, occasion = '' }: { only?: number; occasion?: st
       <h2 className="big">{only ? 'The package we suggest' : 'Just the car, or the whole shoot'}</h2>
       <div className={'packs' + (only ? ' one' : '')}>
         {list.map(p => {
-          const from = lowestPrice([p], cars)
+          const from = packageFrom(p, cars)
           const short = p.cars > cars.length
           return (
             <article key={p.id} className={p.id === 2 && !only ? 'pick' : ''}>

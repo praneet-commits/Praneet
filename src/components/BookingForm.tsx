@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCatalogue } from '../App'
 import { api, track, utm } from '../lib/api'
-import { isOpen, nearbyDates, ratesFor, TIMES, withinRadius } from '../lib/availability'
-import { DURATIONS, isDate, lastDate, OCCASIONS, perthDate, price, showDate, showRange, SLOT_HOURS } from '../lib/format'
+import { isOpen, nearbyDates, packageFrom, ratesFor, TIMES, withinRadius } from '../lib/availability'
+import { DURATIONS, durationLabel, isDate, lastDate, MAX_HOURS, OCCASIONS, perthDate, price, showDate, showRange, SLOT_HOURS } from '../lib/format'
 import { firstIssue, requestSchema } from '../lib/schemas'
 import type { Car } from '../lib/types'
 import { DatePicker, type DayState } from './DatePicker'
@@ -16,10 +16,17 @@ export function BookingForm({ car }: { car: Car }) {
   const { cars, packages, settings } = useCatalogue()
   const [params] = useSearchParams()
   const get = (k: string) => params.get(k) || ''
+  const maxHours = Math.max(MAX_HOURS, car.schedule?.minimum ?? 1)
   const [date, setDate] = useState(isDate(get('date')) ? get('date') : '')
+  // Keep the chosen duration if it has a price, otherwise open on the first one that does.
+  const pricedSlot = (id: number, current: number, keep = false) => {
+    const r = ratesFor(car, packages.find(p => p.id === id) ?? packages[0])
+    const first = r.findIndex((x, i) => x != null && i >= current - 1)
+    return keep || r[current - 1] != null || first < 0 ? current : first + 1
+  }
   const [packageId, setPackageId] = useState(Number(get('package')) || 1)
-  const [slot, setSlot] = useState(DURATIONS[Number(get('slot'))] ? Number(get('slot')) : 1)
-  const [extra, setExtra] = useState(get('hours') || '4')
+  const [slot, setSlot] = useState(() => pricedSlot(packageId, DURATIONS[Number(get('slot'))] ? Number(get('slot')) : 1, !!get('slot') && !get('flexible')))
+  const [extra, setExtra] = useState(String(Math.min(maxHours, Math.max(4, Number(get('hours')) || 4))))
   const [time, setTime] = useState(get('time'))
   const [occasion, setOccasion] = useState(car.occasions.includes(get('occasion')) ? get('occasion') : '')
   const [minor, setMinor] = useState(false)
@@ -34,6 +41,8 @@ export function BookingForm({ car }: { car: Car }) {
 
   const pkg = packages.find(p => p.id === packageId) ?? packages[0]
   const rates = ratesFor(car, pkg)
+  const total = rates[slot - 1]
+  const guide = total == null ? packageFrom(pkg, [car]) : null
   const hours = slot === 4 ? Number(extra) : SLOT_HOURS[slot]
   const secondCars = (d: string, t: string) => cars.filter(c => c.id !== car.id && withinRadius(c, get('suburb'))
     && (!occasion || c.occasions.includes(occasion)) && isOpen(c, d, t, hours))
@@ -77,7 +86,7 @@ export function BookingForm({ car }: { car: Car }) {
       <dl className="facts">
         <div><dt>Car</dt><dd>{car.name}, {pkg.name}</dd></div>
         <div><dt>When</dt><dd>{showDate(date)}, {showRange(receipt.time, hours)}</dd></div>
-        <div><dt>Total</dt><dd>{receipt.price ?? price(rates[slot - 1])}</dd></div>
+        <div><dt>Total</dt><dd>{receipt.price ?? price(total)}</dd></div>
         {receipt.travelRequest && <div><dt>Passengers</dt><dd>{receipt.travelRequest}</dd></div>}
       </dl>
       <p>We’ll contact you about availability and payment. Your date is not reserved yet and no payment has been taken.</p>
@@ -87,7 +96,7 @@ export function BookingForm({ car }: { car: Car }) {
   return (
     <form className="panel" onSubmit={submit}>
       <Trap />
-      <div className="panel-top"><b>{price(rates[slot - 1])}</b><span>{rates[slot - 1] == null ? 'We’ll send you a price' : `total for ${hours} ${hours === 1 ? 'hour' : 'hours'}`}</span></div>
+      <div className="panel-top"><b>{guide == null ? price(total) : `From ${price(guide)}`}</b><span>{total == null ? 'We’ll send an exact price' : `total for ${hours} ${hours === 1 ? 'hour' : 'hours'}`}</span></div>
       <div className="joined">
         <DatePicker value={date} onChange={setDate} notice={settings.notice} dayState={dayState} buttonRef={dateButton} />
         <label className="field">
@@ -100,17 +109,19 @@ export function BookingForm({ car }: { car: Car }) {
             })}
           </select>
         </label>
-        <Select label="Package" name="packageId" value={String(pkg.id)} onChange={v => setPackageId(Number(v))} options={packages.map(p => [p.id, p.name + (p.id === 1 ? ' (car only)' : '')] as const)} />
+        <Select label="Package" name="packageId" value={String(pkg.id)} onChange={v => { setPackageId(Number(v)); setSlot(s => pricedSlot(Number(v), s)) }} options={packages.map(p => [p.id, p.name + (p.id === 1 ? ' (car only)' : '')] as const)} />
       </div>
       <p className="fine">{pkg.description}</p>
       {suggestions.length > 0 && <div className="nearby"><p>Open dates nearby</p><div className="chips">{suggestions.map(d => <button type="button" className="chip" key={d} onClick={() => setDate(d)}>{showDate(d)}</button>)}</div></div>}
       <fieldset className="durations">
         <legend>How long</legend>
         {DURATIONS.slice(1).map((d, i) => (
-          <label key={d}><input type="radio" name="slotId" value={i + 1} checked={slot === i + 1} onChange={() => setSlot(i + 1)} /><span>{d}</span><b>{price(rates[i])}</b></label>
+          // Half day is also 4 hours, so skip it when only the 4+ hours rate has a price.
+          i === 4 && rates[4] == null && rates[3] != null && slot !== 5 ? null :
+          <label key={d}><input type="radio" name="slotId" value={i + 1} checked={slot === i + 1} onChange={() => setSlot(i + 1)} /><span>{durationLabel(i + 1)}</span><b>{price(rates[i])}</b></label>
         ))}
       </fieldset>
-      {slot === 4 && <Input label="Number of hours" name="requestedHours" type="number" min="4" max="24" step="1" required value={extra} onChange={e => setExtra(e.target.value)} />}
+      {slot === 4 && <Input label="Number of hours" name="requestedHours" type="number" min="4" max={maxHours} step="1" required value={extra} hint={`Up to ${maxHours} hours. For longer, choose Full day and tell us in your notes.`} onChange={e => setExtra(e.target.value)} />}
 
       {details && (
         <div className="stack details">

@@ -2,8 +2,9 @@ import { delMany, getMany, setMany } from 'idb-keyval'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCatalogue } from '../App'
 import { Check, Input, Select, Trap } from '../components/Fields'
+import { rateWarning } from '../lib/availability'
 import { PREVIEW_MESSAGE, utm } from '../lib/api'
-import { DURATIONS, OCCASIONS, perthDate, showDate, SLOT_HOURS, STYLES } from '../lib/format'
+import { DURATIONS, money, OCCASIONS, perthDate, showDate, SLOT_HOURS, STYLES } from '../lib/format'
 import { preparePhoto } from '../lib/photos'
 import { firstIssue, listingSteps } from '../lib/schemas'
 
@@ -127,16 +128,17 @@ export function ListYourCar() {
           <Input label="Block a date you can’t do (optional)" type="date" min={perthDate()} value="" onChange={e => { if (e.target.value) save({ blocked: [...new Set([...d.blocked, e.target.value])].sort() }) }} />
           {d.blocked.length > 0 && <div className="chips">{d.blocked.map(b => <button type="button" key={b} className="chip" aria-label={`Unblock ${showDate(b)}`} onClick={() => save({ blocked: d.blocked.filter(x => x !== b) })}>{showDate(b)}, remove</button>)}</div>}
           <h3>What customers pay</h3>
-          <p>Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. You need at least one rate.</p>
-          {packages.map(p => (
+          <p>Enter totals in AUD, including tax and everything in the package. Leave a box blank to quote it by hand. You need at least one rate. The 4+ hours rate is one flat total for any booking of 4 hours or more.</p>
+          {packages.map(p => { const w = rateWarning((rates[p.id - 1] ?? []).map(r => Math.round(Number(r) * 100) || null)); return (
             <details key={p.id} className="rate-group" open={p.id === 1}>
               <summary>{p.name}</summary><p>{p.description}</p>
               <div className="two">{DURATIONS.slice(1).map((label, i) => (
                 <Input key={label} name={`rate-${p.id}-${i + 1}`} label={`${label}${i >= 4 ? ` (${SLOT_HOURS[i + 1]} hours)` : ''}`} type="number" min="1" step="0.01" inputMode="decimal" placeholder="By quote" value={rates[p.id - 1]?.[i] ?? ''}
                   onChange={e => { const r = rates.map(x => [...x]); r[p.id - 1][i] = e.target.value; save({ publicRates: r }) }} />
               ))}</div>
+              {w && <p className="error" role="status">{DURATIONS[w.slot]} at {money(w.rate)} costs more than shorter bookings back to back ({money(w.shorter)}). Lower it so longer bookings are better value.</p>}
             </details>
-          ))}
+          )})}
           <Input label="Your preferred payout per booking ($, optional)" hint="Private. Only we see this." type="number" min="0" step="0.01" value={d.fee ?? ''} onChange={e => save({ fee: e.target.value || undefined })} />
         </>}
         {step === 4 && <>

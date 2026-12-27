@@ -7,9 +7,13 @@ export const OCCASIONS: Record<string, string> = {
   'brand-shoots': 'Brand shoot',
 }
 export const STYLES = ['Classic', 'Muscle', 'Supercar', 'Luxury', 'JDM', '4WD']
+export const MAX_HOURS = 8 // longer than a full day is quoted by hand
 /** Index is the slot id used by the API. Index 0 is unused. */
 export const DURATIONS = ['', '1 hour', '2 hours', '3 hours', '4+ hours', 'Half day', 'Full day']
 export const SLOT_HOURS = [0, 1, 2, 3, 4, 4, 8]
+
+export const durationLabel = (slot: number) =>
+  slot >= 5 ? `${DURATIONS[slot]}, ${SLOT_HOURS[slot]} hours` : DURATIONS[slot]
 
 export const money = (cents: number) =>
   new Intl.NumberFormat('en-AU', {

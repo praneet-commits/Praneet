@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useCatalogue } from '../App'
-import { distance, hoursFor, lowestPrice, openTimes, quote, withDuration } from '../lib/availability'
+import { distance, hoursFor, lowestPrice, openTimes, packageFrom, quote, withDuration } from '../lib/availability'
 import { describe, price, showTime, toQuery } from '../lib/format'
 import type { Car, Filters } from '../lib/types'
 
@@ -9,6 +9,8 @@ export function CarCard({ car, filters }: { car: Car; filters?: Filters }) {
   const { cars, packages, settings } = useCatalogue()
   const f = withDuration(car, filters ?? {})
   const cost = filters ? quote(car, packages, filters) : lowestPrice(packages, [car])
+  const pack = packages.find(p => p.id === Number(filters?.package || 1)) ?? packages[0]
+  const guide = cost == null ? packageFrom(pack, [car]) : null
   const km = filters?.suburb ? distance(car.suburb, filters.suburb) : null
   const times = filters?.date && !filters.time ? openTimes(car, cars, filters, settings) : []
   const query = filters ? toQuery(filters.slot ? filters : { ...f, flexible: '1' }) : ''
@@ -21,7 +23,9 @@ export function CarCard({ car, filters }: { car: Car; filters?: Filters }) {
         <p>{describe(car)}{km == null ? '' : `, about ${km} km from your event`}</p>
         <p className="car-price">
           {filters
-            ? <><b>{price(cost)}</b> {cost == null ? 'for this package' : `for ${hours} ${hours === 1 ? 'hour' : 'hours'}`}</>
+            ? guide != null
+              ? <>{pack.name} from <b>{price(guide)}</b></>
+              : <><b>{price(cost)}</b> {cost == null ? 'for this package' : `for ${hours} ${hours === 1 ? 'hour' : 'hours'}`}</>
             : cost == null ? <b>By quote</b> : <>From <b>{price(cost)}</b></>}
         </p>
         {times.length > 0 && <p>{times.length} start times, {showTime(times[0])} to {showTime(times.at(-1)!)}</p>}

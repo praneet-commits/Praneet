@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import snapshot from '../data/snapshot.json'
-import { distance, isOpen, lowestPrice, nearbyDates, openTimes, quote, search } from './availability'
+import { distance, isOpen, lowestPrice, nearbyDates, openTimes, packageFrom, rateWarning, quote, search } from './availability'
 import { perthDate, showRange } from './format'
 import { requestSchema } from './schemas'
 import type { Catalogue } from './types'
@@ -36,6 +36,17 @@ describe('search and pricing', () => {
     expect(quote(car, packages, { slot: '2' })).toBe(55000)
     expect(quote(car, packages, { package: '2', slot: '2' })).toBeNull()
     expect(lowestPrice(packages, cars)).toBe(30000)
+  })
+  it('uses the guide rate only when no owner has priced the package', () => {
+    expect(packages.map(p => packageFrom(p, cars))).toEqual([30000, 120000, 250000])
+    const priced = { ...car, public_rates: [car.public_rates[0], [90000, null, null, null, null, null], car.public_rates[2]] }
+    expect(packageFrom(packages[1], [priced])).toBe(90000)
+  })
+  it('flags rates that punish longer bookings', () => {
+    expect(rateWarning([300, 550, 950, 1500, null, null])).toEqual({ slot: 3, rate: 950, shorter: 850 })
+    expect(rateWarning([300, 550, 780, 980, null, 1680])).toBeNull()
+    expect(rateWarning([null, 500, null, 900, null, null])).toBeNull()
+    expect(rateWarning([null, null, null, null, null, null])).toBeNull()
   })
   it('applies budget, notice and the two car rule', () => {
     expect(search([car], packages, { budget: '300' }, settings)).toHaveLength(1)

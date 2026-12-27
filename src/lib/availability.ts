@@ -74,6 +74,21 @@ export function lowestPrice(packages: Package[], cars: Car[]) {
   const all = cars.flatMap(c => packages.flatMap(p => ratesFor(c, p))).filter((x): x is number => x != null)
   return all.length ? Math.min(...all) : null
 }
+/** Lowest owner rate for a package. Falls back to the guide rate set for the package in admin. */
+export const packageFrom = (p: Package, cars: Car[]) =>
+  lowestPrice([p], cars) ?? p.rates.reduce<number | null>((a, b) => (b == null ? a : a == null ? b : Math.min(a, b)), null)
+/** First duration that costs more than booking shorter slots back to back, such as 3 hours at $950 against 3 x $300. */
+export function rateWarning(rates: (number | null)[]) {
+  const best: number[] = [0]
+  const priced = rates.map((r, i) => ({ slot: i + 1, hours: SLOT_HOURS[i + 1], rate: r }))
+    .filter((x): x is { slot: number; hours: number; rate: number } => x.rate != null && x.rate > 0)
+  for (let h = 1; h <= 8; h++) {
+    const shorter = Math.min(Infinity, ...priced.filter(p => p.hours < h).map(p => p.rate + best[h - p.hours]))
+    for (const p of priced) if (p.hours === h && p.rate > shorter) return { slot: p.slot, rate: p.rate, shorter }
+    best[h] = Math.min(shorter, ...priced.filter(p => p.hours === h).map(p => p.rate))
+  }
+  return null
+}
 
 function matches(car: Car, f: Filters, s: Settings) {
   const g = withDuration(car, f)

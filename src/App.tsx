@@ -4,6 +4,7 @@ import { CookieChoice } from './components/CookieChoice'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { loadCatalogue } from './lib/api'
+import { OCCASION_COPY } from './lib/content'
 import type { Catalogue } from './lib/types'
 import { CarPage } from './pages/Car'
 import { Cars } from './pages/Cars'
@@ -12,6 +13,10 @@ import { ListYourCar } from './pages/ListYourCar'
 import { Occasion } from './pages/Occasion'
 import { Contact, HowItWorks, NotFound, Policy, Questions } from './pages/Simple'
 
+const TITLES: Record<string, string> = {
+  '': 'Cool cars for big moments', cars: 'Cars to book', 'how-it-works': 'How it works', questions: 'Questions',
+  contact: 'Contact', 'list-your-car': 'List your car', terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds',
+}
 const Context = createContext<Catalogue>(null!)
 export const useCatalogue = () => useContext(Context)
 
@@ -32,6 +37,13 @@ export function App() {
   }, [load])
 
   const ready = !!data
+  useEffect(() => {
+    const [, area, id] = pathname.split('/')
+    const name = area === 'cars' && id
+      ? data?.cars.find(c => c.id === id)?.name
+      : area === 'occasions' ? OCCASION_COPY[id] && `Cars for ${OCCASION_COPY[id].plural.toLowerCase()}` : TITLES[area]
+    document.title = `${name ?? 'Page not found'} | Garage Club Perth`
+  }, [pathname, data])
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
     if (target) target.scrollIntoView()

@@ -6,7 +6,7 @@ import { DatePicker } from '../components/DatePicker'
 import { Check, Input, Select } from '../components/Fields'
 import { Enquiry } from '../components/Sections'
 import { nearbyDates, search, SUBURBS, TIMES } from '../lib/availability'
-import { DURATIONS, isDate, OCCASIONS, showDate, showTime, STYLES, toQuery } from '../lib/format'
+import { DURATIONS, isDate, MAX_HOURS, OCCASIONS, showDate, showTime, STYLES, toQuery } from '../lib/format'
 import type { Filters } from '../lib/types'
 
 const EXTRA = ['time', 'suburb', 'radius', 'budget', 'style', 'make', 'colour', 'review', 'travel', 'sort'] as const
@@ -52,7 +52,7 @@ export function Cars() {
         </button>
       </div>
       <div className="filters extra" id="more" hidden={!more}>
-        {f.slot === '4' && <Select label="Hours" value={f.hours ?? '4'} onChange={set('hours')} options={Array.from({ length: 21 }, (_, i) => String(i + 4))} />}
+        {f.slot === '4' && <Select label="Hours" value={f.hours ?? '4'} onChange={set('hours')} options={Array.from({ length: MAX_HOURS - 3 }, (_, i) => String(i + 4))} />}
         <Select label="Start time" value={f.time ?? ''} onChange={set('time')} empty="Any time" options={TIMES.map(t => [t, showTime(t)] as const)} />
         <Input label="Event suburb" list="suburbs" placeholder="Fremantle" value={f.suburb ?? ''} onChange={e => set('suburb')(e.target.value)} />
         <datalist id="suburbs">{SUBURBS.map(s => <option key={s} value={s} />)}</datalist>

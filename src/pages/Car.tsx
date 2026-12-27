@@ -49,7 +49,7 @@ export function CarPage() {
           </div>
           <h1 className="big">{car.name}</h1>
           <p className="lede">{describe(car)}.</p>
-          {car.story && <p className="story">{car.story}</p>}
+          {car.story.trim().length > 20 && <p className="story">{car.story}</p>}
           <dl className="facts">
             <div><dt>Style</dt><dd>{car.style}</dd></div>
             <div><dt>Good for</dt><dd>{list.join(', ').replace(/^./, c => c.toUpperCase())}</dd></div>

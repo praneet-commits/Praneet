@@ -8,7 +8,7 @@ import { Garage } from '../components/Garage'
 import { Packages } from '../components/Packages'
 import { Faq, Occasions, OwnerCall, Steps } from '../components/Sections'
 import { lowestPrice, ratesFor } from '../lib/availability'
-import { describe, DURATIONS, OCCASIONS, price, toQuery } from '../lib/format'
+import { describe, durationLabel, DURATIONS, OCCASIONS, price, toQuery } from '../lib/format'
 import type { Filters } from '../lib/types'
 
 export function Home() {
@@ -62,7 +62,7 @@ function Feature() {
           <Link className="btn" to={'/cars/' + car.id}>Check dates</Link>
         </div>
         <ul className="rates">
-          {rates.map(([slot, r]) => <li key={slot}><Link to={`/cars/${car.id}?slot=${slot}`}><b>{price(r)}</b><span>{DURATIONS[slot]}</span></Link></li>)}
+          {rates.map(([slot, r]) => <li key={slot}><Link to={`/cars/${car.id}?slot=${slot}`}><b>{price(r)}</b><span>{durationLabel(slot)}</span></Link></li>)}
         </ul>
       </div>
     </section>
