@@ -85,7 +85,7 @@ export function Cars() {
           </div>
         )}
       </div>
-      <p className="fine">Prices are the full booking total in AUD. All times are Perth time. Only the owner drives.</p>
+      <p className="fine">Prices are the full booking total in AUD. All times are Perth time.</p>
     </div>
   )
 }

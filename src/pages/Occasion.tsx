@@ -18,7 +18,7 @@ export function Occasion() {
       <section className="occasion-top">
         <div className="wrap">
           <h1>{o.title}</h1>
-          <p>The owner brings the car to you and stays with it. Only the owner drives.</p>
+          <p>{o.intro}</p>
           <Link className="btn white" to={'/cars?occasion=' + slug}>Check your date</Link>
         </div>
       </section>

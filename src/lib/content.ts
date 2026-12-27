@@ -14,13 +14,25 @@ export const QUESTIONS = [
   ['Who can book a school ball?', 'Bookings must be made by an adult. For occasions mainly for someone under 18, a parent or guardian must book and attend.'],
 ] as const
 
-export const OCCASION_COPY: Record<string, { title: string; plural: string; pack: number }> = {
-  weddings: { title: 'A classic backdrop for your wedding.', plural: 'Weddings', pack: 2 },
-  'school-balls': { title: 'A school ball photo to remember.', plural: 'School balls', pack: 2 },
-  birthdays: { title: 'Make a milestone birthday yours.', plural: 'Birthdays', pack: 2 },
-  proposals: { title: 'Set the scene for the question.', plural: 'Proposals', pack: 1 },
-  'content-shoots': { title: 'Give your next shoot a new look.', plural: 'Content shoots', pack: 1 },
-  'brand-shoots': { title: 'Frame your next campaign.', plural: 'Brand shoots', pack: 1 },
+export const OCCASION_COPY: Record<string, { title: string; intro: string; plural: string; pack: number }> = {
+  weddings: { title: 'A classic backdrop for your wedding.',
+    intro: 'You’ve chosen the venue, the flowers and the outfits. Now choose the car that pulls the photos together.',
+    plural: 'Weddings', pack: 2 },
+  'school-balls': { title: 'A school ball photo to remember.',
+    intro: 'They’ve spent months planning the outfit. Give them a car that does it justice in the photos.',
+    plural: 'School balls', pack: 2 },
+  birthdays: { title: 'Make a milestone birthday yours.',
+    intro: 'Skip another dinner voucher. Park their dream car out the front and watch their face when they see it.',
+    plural: 'Birthdays', pack: 2 },
+  proposals: { title: 'Set the scene for the question.',
+    intro: 'You bring the ring and the nerves. We’ll bring the car that makes it feel like a scene from a film.',
+    plural: 'Proposals', pack: 1 },
+  'content-shoots': { title: 'Give your next shoot a new look.',
+    intro: 'Your audience has seen the same car park and the same car. Book a half day, bring your crew and shoot something new.',
+    plural: 'Content shoots', pack: 1 },
+  'brand-shoots': { title: 'Frame your next campaign.',
+    intro: 'The right car says who you are before anyone reads the caption. Pick one that fits your brand and build the shoot around it.',
+    plural: 'Brand shoots', pack: 1 },
 }
 
 /** What each package includes, keyed by package id. Mirrors the package descriptions in admin. */
